@@ -1,0 +1,30 @@
+{
+  "plan_type": "plus",
+  "rate_limit": {
+    "allowed": true,
+    "limit_reached": false,
+    "primary_window": {
+      "used_percent": 35,
+      "limit_window_seconds": 18000,
+      "reset_at": 1900003600
+    },
+    "secondary_window": {
+      "used_percent": 72,
+      "limit_window_seconds": 604800,
+      "reset_at": 1900600000
+    }
+  },
+  "credits": {"has_credits": true, "unlimited": false, "balance": "100"},
+  "additional_rate_limits": [
+    {
+      "limit_name": "GPT-5.3-Codex-Spark",
+      "rate_limit": {
+        "primary_window": {
+          "used_percent": 90,
+          "limit_window_seconds": 604800,
+          "reset_at": 1900600000
+        }
+      }
+    }
+  ]
+}

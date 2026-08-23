@@ -1,0 +1,19 @@
+{
+  "five_hour": {"utilization": 42.5, "resets_at": "2030-03-17T18:46:40Z"},
+  "seven_day": {"utilization": 18.3, "resets_at": "2030-03-24T18:46:40Z"},
+  "seven_day_opus": {"utilization": 76.0, "resets_at": "2030-03-24T18:46:40Z"},
+  "limits": [
+    {
+      "kind": "weekly_scoped",
+      "percent": 31.0,
+      "resets_at": "2030-03-24T18:46:40Z",
+      "scope": {"model": {"display_name": "Sonnet 5"}}
+    }
+  ],
+  "extra_usage": {
+    "is_enabled": true,
+    "monthly_limit": 100,
+    "used_credits": 12,
+    "utilization": 12.0
+  }
+}
