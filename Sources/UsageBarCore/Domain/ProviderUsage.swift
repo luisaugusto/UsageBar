@@ -42,7 +42,7 @@ public struct ProviderUsage: Equatable, Sendable {
     public var limitingGeneralWindow: UsageWindow? {
         generalWindows.min { lhs, rhs in
             if lhs.remainingFraction == rhs.remainingFraction {
-                return lhs.resetsAt < rhs.resetsAt
+                return resetSortsBefore(lhs.resetsAt, rhs.resetsAt)
             }
             return lhs.remainingFraction < rhs.remainingFraction
         }
@@ -51,7 +51,7 @@ public struct ProviderUsage: Equatable, Sendable {
     public var reachedGeneralWindow: UsageWindow? {
         generalWindows
             .filter { $0.remainingFraction == 0 }
-            .min { $0.resetsAt < $1.resetsAt }
+            .min { resetSortsBefore($0.resetsAt, $1.resetsAt) }
     }
 
     public var displayedWindow: UsageWindow? {
@@ -73,8 +73,19 @@ public struct ProviderUsage: Equatable, Sendable {
             let lhsRank = lhs.scope == .general ? 0 : 1
             let rhsRank = rhs.scope == .general ? 0 : 1
             if lhsRank != rhsRank { return lhsRank < rhsRank }
-            if lhs.resetsAt != rhs.resetsAt { return lhs.resetsAt < rhs.resetsAt }
+            if lhs.resetsAt != rhs.resetsAt {
+                return resetSortsBefore(lhs.resetsAt, rhs.resetsAt)
+            }
             return lhs.label.localizedStandardCompare(rhs.label) == .orderedAscending
+        }
+    }
+
+    private func resetSortsBefore(_ lhs: Date?, _ rhs: Date?) -> Bool {
+        switch (lhs, rhs) {
+        case (.none, .some): true
+        case (.some, .none): false
+        case (.none, .none): false
+        case (.some(let lhs), .some(let rhs)): lhs < rhs
         }
     }
 }

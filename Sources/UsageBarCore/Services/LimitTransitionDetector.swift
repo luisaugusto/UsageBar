@@ -57,7 +57,9 @@ public final class LimitTransitionDetector {
         let reachedWindows = usage.generalWindows
             .filter { $0.remainingFraction == 0 }
             .sorted { lhs, rhs in
-                if lhs.resetsAt != rhs.resetsAt { return lhs.resetsAt < rhs.resetsAt }
+                if lhs.resetsAt != rhs.resetsAt {
+                    return resetSortsBefore(lhs.resetsAt, rhs.resetsAt)
+                }
                 return lhs.id < rhs.id
             }
         let candidates: [UsageWindow] = if reachedWindows.isEmpty,
@@ -120,5 +122,14 @@ public final class LimitTransitionDetector {
 
     private func cycle(for reset: Date?) -> String {
         reset.map { String(Int64($0.timeIntervalSince1970)) } ?? "unknown"
+    }
+
+    private func resetSortsBefore(_ lhs: Date?, _ rhs: Date?) -> Bool {
+        switch (lhs, rhs) {
+        case (.none, .some): true
+        case (.some, .none): false
+        case (.none, .none): false
+        case (.some(let lhs), .some(let rhs)): lhs < rhs
+        }
     }
 }

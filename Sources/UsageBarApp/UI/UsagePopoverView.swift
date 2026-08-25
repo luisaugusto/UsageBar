@@ -104,17 +104,29 @@ private struct ProviderUsageView: View {
                         VStack(alignment: .leading, spacing: 1) {
                             Text(window.label)
                                 .font(.subheadline)
-                            Text("Resets \(window.resetsAt.formatted(date: .abbreviated, time: .shortened))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if let resetsAt = window.resetsAt {
+                                Text("Resets \(resetsAt.formatted(date: .abbreviated, time: .shortened))")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Starts when you use Claude")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 1) {
                             Text("\(Int((window.remainingFraction * 100).rounded()))%")
                                 .font(.subheadline.monospacedDigit())
-                            Text(window.resetsAt, style: .relative)
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
+                            if let resetsAt = window.resetsAt {
+                                Text(resetsAt, style: .relative)
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text("Ready")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }

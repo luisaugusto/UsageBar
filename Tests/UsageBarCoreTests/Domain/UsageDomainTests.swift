@@ -89,6 +89,25 @@ struct UsageDomainTests {
         #expect(usage.limitingGeneralWindow?.id == "claude-seven-day")
     }
 
+    @Test("Nil reset sorts deterministically before a dated reset")
+    func nilResetOrdering() {
+        let usage = ProviderUsage(
+            provider: .claude,
+            windows: [
+                UsageWindow(id: "dated", label: "Weekly", scope: .general,
+                            usedFraction: 0.20, resetsAt: reset),
+                UsageWindow(id: "undated", label: "5-hour", scope: .general,
+                            usedFraction: 0.20, resetsAt: nil),
+            ],
+            creditState: .unavailable,
+            generalLimitReached: false,
+            fetchedAt: reset
+        )
+
+        #expect(usage.sortedWindows.map(\.id) == ["undated", "dated"])
+        #expect(usage.limitingGeneralWindow?.id == "undated")
+    }
+
     @Test("Missing general windows produces an unknown bar")
     func missingGeneralUsageIsUnknown() {
         let usage = ProviderUsage(

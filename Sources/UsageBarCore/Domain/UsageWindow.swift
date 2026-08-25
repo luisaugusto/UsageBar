@@ -10,14 +10,14 @@ public struct UsageWindow: Equatable, Sendable, Identifiable {
     public let label: String
     public let scope: Scope
     public let usedFraction: Double
-    public let resetsAt: Date
+    public let resetsAt: Date?
 
     public init(
         id: String,
         label: String,
         scope: Scope,
         usedFraction: Double,
-        resetsAt: Date
+        resetsAt: Date?
     ) {
         self.id = id
         self.label = label

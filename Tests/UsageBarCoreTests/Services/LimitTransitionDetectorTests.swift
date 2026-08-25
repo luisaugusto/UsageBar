@@ -176,6 +176,43 @@ struct LimitTransitionDetectorTests {
         #expect(labels == ["5-hour", "Weekly"])
     }
 
+    @Test("Nil-reset and dated windows drain and deduplicate independently")
+    func nilResetAndDatedWindowsDeduplicateIndependently() {
+        let reset = Date(timeIntervalSince1970: 1_900_086_400)
+        let detector = LimitTransitionDetector(defaults: makeDefaults())
+        let usage = ProviderUsage(
+            provider: .claude,
+            windows: [
+                UsageWindow(id: "dated", label: "Weekly", scope: .general,
+                            usedFraction: 1, resetsAt: reset),
+                UsageWindow(id: "undated", label: "5-hour", scope: .general,
+                            usedFraction: 1, resetsAt: nil),
+            ],
+            creditState: .unavailable,
+            generalLimitReached: true,
+            fetchedAt: Date()
+        )
+
+        guard let undatedEvent = detector.evaluate(usage) else {
+            Issue.record("Expected undated-window alert")
+            return
+        }
+        #expect(undatedEvent.windowID == "undated")
+        #expect(undatedEvent.resetsAt == nil)
+        detector.markDelivered(undatedEvent)
+
+        guard let datedEvent = detector.evaluate(usage) else {
+            Issue.record("Expected dated-window alert")
+            return
+        }
+        #expect(datedEvent.windowID == "dated")
+        #expect(datedEvent.resetsAt == reset)
+        #expect(datedEvent.notificationIdentifier != undatedEvent.notificationIdentifier)
+        detector.markDelivered(datedEvent)
+
+        #expect(detector.evaluate(usage) == nil)
+    }
+
     private func healthy(_ provider: ProviderID) -> ProviderUsage {
         makeUsage(provider, used: 0.5, reset: 1_900_000_000, credits: .available(balance: nil))
     }

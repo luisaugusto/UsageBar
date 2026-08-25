@@ -88,7 +88,14 @@ public actor ClaudeUsageProvider: UsageProvider {
         let root = try ProviderJSON.object(from: data)
         var windows: [UsageWindow] = []
 
-        appendWindow(root["five_hour"], id: "claude-five-hour", label: "5-hour", scope: .general, to: &windows)
+        appendWindow(
+            root["five_hour"],
+            id: "claude-five-hour",
+            label: "5-hour",
+            scope: .general,
+            allowsMissingReset: true,
+            to: &windows
+        )
         appendWindow(root["seven_day"], id: "claude-seven-day", label: "Weekly", scope: .general, to: &windows)
         appendWindow(root["seven_day_opus"], id: "claude-opus-weekly", label: "Opus weekly", scope: .model("Opus"), to: &windows)
         appendWindow(root["seven_day_sonnet"], id: "claude-sonnet-weekly", label: "Sonnet weekly", scope: .model("Sonnet"), to: &windows)
@@ -169,12 +176,16 @@ public actor ClaudeUsageProvider: UsageProvider {
         id: String,
         label: String,
         scope: UsageWindow.Scope,
+        allowsMissingReset: Bool = false,
         to windows: inout [UsageWindow]
     ) {
         guard let payload = ProviderJSON.dictionary(value),
-              let utilization = ProviderJSON.double(payload["utilization"]),
-              let resetsAt = parseDate(payload["resets_at"])
+              let utilization = ProviderJSON.double(payload["utilization"])
         else { return }
+        let resetValue = payload["resets_at"]
+        let resetsAt = parseDate(resetValue)
+        let isMissingReset = resetValue == nil || resetValue is NSNull
+        guard resetsAt != nil || (allowsMissingReset && utilization == 0 && isMissingReset) else { return }
         windows.append(
             UsageWindow(
                 id: id,
