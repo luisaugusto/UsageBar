@@ -6,9 +6,8 @@ SOURCE="$ROOT/dist/UsageBar.app"
 DEST_DIR="$HOME/Applications"
 DEST="$DEST_DIR/UsageBar.app"
 
-if [[ ! -d "$SOURCE" ]]; then
-  "$ROOT/Scripts/build-app.sh"
-fi
+# Always rebuild from current source so installs never ship a stale binary.
+"$ROOT/Scripts/build-app.sh"
 
 PROCESS_PATH="$DEST/Contents/MacOS/UsageBar"
 matching_pids() {

@@ -19,7 +19,8 @@ struct OpenAIUsageProviderTests {
         #expect(usage.generalWindows.count == 2)
         #expect(usage.modelWindows.count == 1)
         #expect(usage.limitingGeneralWindow?.label == "Weekly")
-        #expect(abs((usage.displayedRemainingFraction ?? -1) - 0.28) < 0.0001)
+        #expect(usage.displayedWindow?.id == "openai-primary")
+        #expect(abs((usage.displayedRemainingFraction ?? -1) - 0.65) < 0.0001)
         #expect(usage.creditState == .available(balance: 100))
     }
 
@@ -35,6 +36,7 @@ struct OpenAIUsageProviderTests {
         let usage = try await provider.fetchUsage(reason: .background)
         #expect(usage.generalLimitReached)
         #expect(usage.creditState == .active(balance: 80))
+        #expect(usage.displayedWindow?.id == "openai-primary")
         #expect(usage.displayedRemainingFraction == 0)
     }
 

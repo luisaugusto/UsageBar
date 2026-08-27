@@ -61,6 +61,12 @@ public struct ProviderUsage: Equatable, Sendable {
            }) {
             return fiveHour
         }
+        if provider == .chatGPT,
+           let fiveHour = generalWindows.first(where: {
+               $0.id == "openai-primary" || $0.label == "5-hour"
+           }) {
+            return fiveHour
+        }
         return limitingGeneralWindow
     }
 

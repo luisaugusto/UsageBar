@@ -39,7 +39,7 @@ struct UsageDomainTests {
         let usage = ProviderUsage(
             provider: .chatGPT,
             windows: [
-                UsageWindow(id: "5h", label: "5-hour", scope: .general,
+                UsageWindow(id: "daily", label: "Daily", scope: .general,
                             usedFraction: 0.40, resetsAt: reset),
                 UsageWindow(id: "7d", label: "Weekly", scope: .general,
                             usedFraction: 0.80, resetsAt: reset.addingTimeInterval(86_400)),
@@ -50,6 +50,26 @@ struct UsageDomainTests {
         )
         #expect(abs((usage.displayedRemainingFraction ?? -1) - 0.20) < 0.0001)
         #expect(usage.limitingGeneralWindow?.id == "7d")
+    }
+
+    @Test("ChatGPT bar represents the five-hour session instead of weekly headroom")
+    func chatGPTBarUsesFiveHourWindow() {
+        let usage = ProviderUsage(
+            provider: .chatGPT,
+            windows: [
+                UsageWindow(id: "openai-primary", label: "5-hour", scope: .general,
+                            usedFraction: 0.20, resetsAt: reset),
+                UsageWindow(id: "openai-secondary", label: "Weekly", scope: .general,
+                            usedFraction: 0.70, resetsAt: reset.addingTimeInterval(86_400)),
+            ],
+            creditState: .available(balance: nil),
+            generalLimitReached: false,
+            fetchedAt: reset
+        )
+
+        #expect(abs((usage.displayedRemainingFraction ?? -1) - 0.80) < 0.0001)
+        #expect(usage.displayedWindow?.id == "openai-primary")
+        #expect(usage.limitingGeneralWindow?.id == "openai-secondary")
     }
 
     @Test("Model-only exhaustion does not empty the general bar")

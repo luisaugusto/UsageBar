@@ -17,6 +17,9 @@ struct LiveUsageIntegrationTests {
             return resetsAt > Date().addingTimeInterval(-60)
         })
         #expect(usage.displayedRemainingFraction != nil)
+        if usage.generalWindows.contains(where: { $0.id == "openai-primary" }) {
+            #expect(usage.displayedWindow?.id == "openai-primary")
+        }
     }
 
     @Test("Reads live Claude subscription usage")
